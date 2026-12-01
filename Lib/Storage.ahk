@@ -188,7 +188,7 @@ NonNull_Ret(value, fallback, minimum := 0) {
 }
 
 SaveData() {
-  global DemoMode, DataStorageDays, devicecaps, layout, mouse, keyboard, today, PaletteIndex, ThemeIndex, AppLanguage, ArchiveWarning, DarkPaletteIndex, LightPaletteIndex
+  global DemoMode, DataStorageDays, devicecaps, layout, mouse, keyboard, today, PaletteIndex, ThemeIndex, AppLanguage, ArchiveWarning, DarkPaletteIndex, LightPaletteIndex, BluetoothPreferred
   if (DemoMode)
     return true
   Critical
@@ -198,7 +198,7 @@ SaveData() {
     return false
   }
   sections := {history:{storage:DataStorageDays}, devicecaps:{w:devicecaps.w, h:devicecaps.h}
-              , layout:layout, appearance:{schema:2, palette:PaletteIndex, theme:ThemeIndex, dark_palette:DarkPaletteIndex, light_palette:LightPaletteIndex, language:AppLanguage}}
+              , layout:layout, bluetooth:{keyboard:BluetoothPreferred}, appearance:{schema:2, palette:PaletteIndex, theme:ThemeIndex, dark_palette:DarkPaletteIndex, light_palette:LightPaletteIndex, language:AppLanguage}}
   for i, day in [today, "total"] {
     sections[day] := keyboard[day].Clone()
     for key, value in mouse[day]

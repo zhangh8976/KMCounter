@@ -57,7 +57,9 @@ DrawKeycap(hdc, width, height, label, font, background, foreground, hover := fal
   }
   DllCall("gdiplus\GdipSetSmoothingMode", "Ptr", graphics, "Int", 4)
   DllCall("gdiplus\GdipSetPixelOffsetMode", "Ptr", graphics, "Int", 2)
-  if (role = "settings")
+  if (role = "bluetooth")
+    DrawBluetoothStatus(hdc, graphics, width, height, font)
+  else if (role = "settings")
     DrawSettingsGlyph(graphics, width, height, foreground, hover)
   else if (role = "legend" || SubStr(role, 1, 10) = "stat-icon-") {
     DllCall("gdiplus\GdipCreateSolidFill", "UInt", "0xFF" background, "Ptr*", fill)
@@ -94,7 +96,7 @@ DrawKeycap(hdc, width, height, label, font, background, foreground, hover := fal
     DllCall("gdiplus\GdipDeletePath", "Ptr", path)
   }
   DllCall("gdiplus\GdipDeleteGraphics", "Ptr", graphics)
-  if (role != "settings" && role != "legend" && SubStr(role, 1, 10) != "stat-icon-") {
+  if (role != "bluetooth" && role != "settings" && role != "legend" && SubStr(role, 1, 10) != "stat-icon-") {
     DllCall("gdi32\SelectObject", "Ptr", hdc, "Ptr", font)
     NumPut(1, rect, 0, "Int"), NumPut(width-1, rect, 8, "Int"), NumPut(height-2, rect, 12, "Int")
     DllCall("gdi32\SetBkMode", "Ptr", hdc, "Int", 1)

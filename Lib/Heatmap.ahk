@@ -69,6 +69,9 @@ BuildDashboard() {
   GuiControlGet, functionKey, 1:Pos, % KeyHandles["sc1"]
   StatsPanelY := functionKeyY+functionKeyH-2-32
   StatsPanelX := keyboardRight-256
+  Gui, 1:Font, % "s" 8 / (A_ScreenDPI/96) " norm", Segoe UI
+  Gui, 1:Add, Button, % "x" StatsPanelX " y" Max(2, StatsPanelY-60) " w256 h24 +0xB gShowBluetoothKeyboards vBluetoothStatus hwndBluetoothStatusHandle",
+  InstallOwnerDrawButton(BluetoothStatusHandle)
   Gui, 1:Add, Text, % "x" StatsPanelX " y" StatsPanelY-32 " w256 h13 c9CB6CA Right vQuickStats",
   Gui, 1:Add, Text, % "x" StatsPanelX " y" StatsPanelY " w256 h32 +0xD hwndStatsPanelHandle",
   StatsPanelTexts := [], StatsIconHandles := []
@@ -124,6 +127,7 @@ RefreshDashboard() {
   for i, handle in StatsIconHandles
     PaintTile(handle, theme.panel, theme.text, true, "stat-icon-" i)
   PaintTile(SettingsButtonHandle, theme.surface, theme.muted, false, "settings")
+  UpdateBluetoothStatus()
   for i, handle in LegendHandles
     PaintTile(handle, HeatColor((i-1)/79, PaletteIndex, ThemeIndex), "FFFFFF")
   k := DisplayCounts.keyboard, m := DisplayCounts.mouse
@@ -296,7 +300,7 @@ FreeTileBrushes() {
   TileGdipToken := 0
 }
 DashboardMouseMove(wParam, lParam, message, handle) {
-  global DisplayCounts, TileBrushes, HoverTile, StatsDetailText, maximum
+  global DisplayCounts, TileBrushes, HoverTile, StatsDetailText, maximum, BluetoothDetailText
   nextHover := TileBrushes.HasKey(handle) ? handle : 0
   if (nextHover != HoverTile) {
     if (HoverTile)
@@ -306,6 +310,11 @@ DashboardMouseMove(wParam, lParam, message, handle) {
       DllCall("InvalidateRect", "Ptr", HoverTile, "Ptr", 0, "Int", 0)
   }
   static previous := ""
+  if (A_Gui = 1 && A_GuiControl = "BluetoothStatus") {
+    previous := ""
+    ToolTip, %BluetoothDetailText%
+    return
+  }
   if (A_Gui = 1 && A_GuiControl = "SettingsButton") {
     previous := ""
     ToolTip, % Tr("设置", "Settings")

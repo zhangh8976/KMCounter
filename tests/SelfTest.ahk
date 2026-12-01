@@ -1,6 +1,7 @@
 ﻿RunSelfTests() {
   global
   TestPassed := 0, TestFailed := 0
+  TestBluetoothLogic()
   AssertEq(RangeStart(2, "20260914"), "20260914", "Monday week start")
   AssertEq(RangeStart(2, "20260920"), "20260914", "Sunday week start")
   AssertEq(RangeStart(2, "20260101"), "20251229", "Week crosses year")
@@ -71,6 +72,10 @@
 
   root := A_ScriptDir "\tests\tmp\" A_TickCount
   FileCreateDir, %root%
+  if (ErrorLevel || !FileExist(root)) {
+    FileAppend, Test fixture directory is not writable; stopping before file tests.`n, *
+    ExitApp, 1
+  }
   source := root "\KMCounter.ini", directory := root "\history"
   IniWrite(9, source, "20240101", "sc30")
   IniWrite(9, source, "20240101", "keystrokes")
@@ -101,7 +106,9 @@
   DataStorageDays := 366, PaletteIndex := 2, ThemeIndex := 2, AppLanguage := "en", DemoMode := false
   DarkPaletteIndex := 4, LightPaletteIndex := 2
   layout := {kw:52,kh:45,ks:2,khs:10,kvs:10}, devicecaps := {w:600,h:340}
+  BluetoothPreferred := "test-keyboard"
   AssertTrue(SaveData(), "Atomic snapshot save")
+  AssertEq(IniRead("KMCounter.ini", "bluetooth", "keyboard"), "test-keyboard", "Bluetooth keyboard preference persists")
   AssertEq(ReadCounts("KMCounter.ini", today).keyboard.sc30, 8, "Saved live counter")
   AssertEq(ReadCounts("KMCounter.ini", "total").keyboard.sc30, 999, "Saved lifetime counter")
   AssertEq(IniRead("KMCounter.ini", "appearance", "palette"), 2, "Palette persists")
@@ -143,6 +150,7 @@ TestDashboard() {
   SetDashboardLanguage("zh")
   initial := keyboard[today].keystrokes
   Gui, 1:Show, NA, KMCounter smoke test
+  TestBluetoothLayout()
   Loop, 2 {
     SetDashboardTheme(A_Index)
     menuState := DllCall("GetMenuState", "Ptr", MenuGetHandle("ThemeMenu"), "UInt", ThemeIndex-1, "UInt", 0x400)
@@ -338,6 +346,7 @@ TestDashboard() {
   AssertEq(translated, "All time", "Range switches to English")
   GuiControlGet, translated, 1:, SettingsButton
   AssertEq(translated, "Settings", "Gear accessibility switches to English")
+  AssertTrue(InStr(BluetoothDetailText, "Read hourly"), "Bluetooth tooltip switches to English")
   AssertTrue(InStr(StatsDetailText, "Keystrokes ") && InStr(StatsDetailText, "Left ") && InStr(StatsDetailText, "Right ") && InStr(StatsDetailText, "Distance "), "Icon tooltip switches to English")
   GuiControlGet, translated, 2:, SaveButton
   AssertEq(translated, "Save", "Settings switches to English")

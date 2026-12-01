@@ -7,9 +7,8 @@
 https://github.com/zhangh8976/KMCounter
 */
 ;编译信息
-;@Ahk2Exe-Bin Unicode 32*
 ;@Ahk2Exe-SetName KMCounter
-;@Ahk2Exe-SetVersion 4.2.3
+;@Ahk2Exe-SetVersion 4.3.0
 ;@Ahk2Exe-SetCopyright telppa (2021 - )
 ;@Ahk2Exe-SetMainIcon resouces\KMCounter.ico
 
@@ -21,13 +20,21 @@ SetWorkingDir, %A_ScriptDir%
 #Include %A_ScriptDir%\Lib\Heatmap.ahk
 #Include %A_ScriptDir%\Lib\Storage.ahk
 #Include %A_ScriptDir%\Lib\Localization.ahk
+#Include %A_ScriptDir%\Lib\BluetoothKeyboard.ahk
 
-global DemoMode := (A_Args[1] = "--demo" || A_Args[1] = "--smoke" || A_Args[1] = "--render-preview")
+if (A_Args[1] = "--bluetooth-report") {
+  result := ReadBluetoothKeyboards("", A_Args[2] = "--verbose")
+  FileAppend, % "Bluetooth scan: " (result.ok ? "OK" : "unavailable") "`n", *
+  for i, device in result.devices
+    FileAppend, % device.name " | " (device.battery >= 0 ? device.battery "%" : "unknown") "`n", *
+  ExitApp, % result.ok ? 0 : 1
+}
+global DemoMode := (A_Args[1] = "--demo" || A_Args[1] = "--smoke" || A_Args[1] = "--render-preview" || A_Args[1] = "--bluetooth-preview")
 if (A_Args[1] = "--self-test") {
   RunSelfTests()
   ExitApp
 }
-global APPName:="KMCounter", ver:="4.2.3"
+global APPName:="KMCounter", ver:="4.3.0"
      , today:=SubStr(A_Now, 1, 8)
      , tomorrow:=EnvAdd(today, 1, "Days", 1, 8)
      , DataStorageDays, firstday
@@ -36,6 +43,7 @@ global APPName:="KMCounter", ver:="4.2.3"
      , hHookKeyboard, keyboard:={}
 
 LoadData(today)
+InitBluetoothKeyboard()
 gosub, MultiLanguage
 gosub, CreateMenu                       ; 创建托盘菜单
 gosub, CreateGui1                       ; 预先创建 GUI1 以便需要时加速显示
@@ -43,6 +51,11 @@ gosub, CreateGui2                       ; 预先创建 GUI2 以便需要时加�
 
 if (A_Args[1] = "--render-preview") {
   RenderDesignPreviews()
+  ExitApp
+}
+
+if (A_Args[1] = "--bluetooth-preview") {
+  RenderBluetoothPreviews()
   ExitApp
 }
 
@@ -62,6 +75,7 @@ if (!DemoMode)
 OnExit("ExitFunc")                      ; 退出时在这里卸载钩子并保存参数
 
 SetTimer, RefreshDashboard, 1000
+StartBluetoothKeyboard()
 if (!DemoMode)
   SetTimer, PersistCounts, 60000
 if (DemoMode || A_Args[1] != "--background")
@@ -95,6 +109,10 @@ OpenSettings:
   GuiControl, 2:, lkhs, % layout.khs
   GuiControl, 2:, lkvs, % layout.kvs
   Gui, 2:Show, , %L_gui2_设置%
+return
+
+ShowBluetoothKeyboards:
+  ShowBluetoothKeyboardMenu()
 return
 
 SelectLanguageFromTray:
@@ -657,5 +675,6 @@ return
 
 
 #Include %A_ScriptDir%\tests\SelfTest.ahk
+#Include %A_ScriptDir%\tests\BluetoothTest.ahk
 
 #Include %A_ScriptDir%\tests\DesignPreview.ahk

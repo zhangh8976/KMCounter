@@ -1,4 +1,4 @@
-﻿# 4.2.3 使用说明
+﻿# 4.3.0 使用说明
 
 - 双击 **KMCounter.exe**：打开主界面并开始正式统计，无需启动脚本或额外安装 AutoHotkey。
 - 关闭主窗口后继续驻留托盘；托盘“退出”保存并结束。
@@ -19,6 +19,18 @@
 
 着色采用 `ln(1 + count) / ln(1 + maxCount)`；最大值取当前范围内已显示按键的峰值。单次按键也可显示，无需积累 100 次。不同范围各自归一化，因此不能仅凭颜色比较不同范围的绝对次数。
 
+## 蓝牙键盘与电量
+
+色标上方增加无底色状态行，与色标两侧对齐，左侧为蓝牙图标和键盘名，右侧为电池图形和百分比。长名称省略显示，悬停可查看完整名称、上次读取时间；≤20% 使用柔和琥珀色，0% 与“电量未知”严格区分。状态与主题、语言同步。多把键盘连接时，点击状态行选择；选择保存到 `bluetooth.keyboard`，断开时临时显示另一把已连接键盘，偏好设备重连后恢复。
+
+程序通过 Windows 原生 `cfgmgr32` API，从键盘设备类沿父设备链识别 Bluetooth Classic / BLE 设备，合并同一把键盘的多个 HID 接口；不按设备名称猜测，不把 USB 接收器算作蓝牙键盘。读取 Windows 保存的蓝牙电量属性 `{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2`，不估算、不使用厂商私有协议、不主动维持蓝牙连接。设备或驱动未提供电量时显示“电量未知”。
+
+启动及新连接时读取一次电量，此后每 **60 分钟**读取一次。每分钟检查本地设备树的连接标记；设备变化和睡眠恢复时也检查，均不发起远程电量查询。断开后清除旧设备及百分比。上次读取时间指 KMCounter 读取 Windows 缓存的时间，设备实际上报时间由键盘和驱动决定。蓝牙休眠是否被系统视为断开也取决于驱动。
+
+实现直接编入 EXE，不依赖 PowerShell、Python、额外服务或安装程序。开发诊断 `--bluetooth-report` 只输出当前键盘名称及电量，不安装输入钩子、不写统计；`--verbose` 另输出设备树路径，仅用于本机排错。`--bluetooth-preview` 使用示例设备生成 `screenshots/v4.3.0/` 预览，不读取真实蓝牙设备。
+
+接口依据：[Configuration Manager 枚举](https://learn.microsoft.com/en-us/windows/win32/api/cfgmgr32/nf-cfgmgr32-cm_get_device_id_listw)、[Microsoft Bluetooth 连接标记](https://github.com/microsoft/win32metadata/blob/main/generation/WinSDK/RecompiledIdlHeaders/shared/bthdef.h)。电量属性在当前 Windows / BLE 键盘上与系统属性交叉验证；不同厂商设备仍取决于 Windows 是否提供该值。
+
 ## 时间范围与存储
 
 - 今日：当天实时数据。
@@ -35,6 +47,8 @@
 ## 开发与检查
 
 原项目未附带的 OSDTIP、ImagePut、CtlColors、ImageButton、UseGDIP 等外部界面依赖已移除，界面用 Windows 原生控件实现。仍使用 AutoHotkey v1，而非 v2。
+
+构建使用官方 64 位运行时作为基底，并显式指定辅助运行时。`tools/CompileDirect.ahk` 从已下载的官方编译器提取工作脚本，只将 `/iLib` 步骤切换到编译器已有的直接子进程分支；生成脚本位于忽略的运行时目录，不修改原编译器。这修复了本机命令包装路径生成异常临时文件、导致 EXE 内嵌脚本末尾出现无效内容的问题。
 
 ```powershell
 # 下载便携运行时，不安装到系统；已下载的环境可跳过

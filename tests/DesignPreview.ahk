@@ -1,5 +1,20 @@
 ﻿; Generates synthetic design previews by invoking the production keycap renderer.
 ; Does not capture screen pixels or enumerate desktop windows.
+RenderBluetoothPreviews() {
+  global
+  FileCreateDir, %A_ScriptDir%\screenshots\v4.3.0
+  for i, preset in [{theme:1,palette:1,name:"dark-ice"}, {theme:2,palette:1,name:"light-pink"}, {theme:2,palette:2,name:"light-mint"}] {
+    ThemeIndex := preset.theme, PaletteIndex := preset.palette
+    SetDashboardLanguage("zh")
+    ApplyDashboardTheme()
+    RefreshDashboard()
+    ExportOwnClientDrawing(hWin, A_ScriptDir "\screenshots\v4.3.0\" preset.name ".png")
+  }
+  FileAppend, % "Bluetooth previews rendered; drawing errors=" TileRenderErrors "`n", *
+  FreeTileBrushes()
+  ExitApp, % TileRenderErrors ? 1 : 0
+}
+
 RenderDesignPreviews() {
   global
   FileCreateDir, %A_ScriptDir%\screenshots\redesign
@@ -30,7 +45,7 @@ RenderDesignPreviews() {
   ExitApp, % TileRenderErrors ? 1 : 0
 }
 ExportDashboardDrawing(path) {
-  global DashboardWidth, DashboardHeight, KeyHandles, RangeHandles, SettingsButtonHandle, LegendHandles, RangeTrackHandle, StatsPanelHandle, StatsIconHandles, TileBrushes
+  global DashboardWidth, DashboardHeight, KeyHandles, RangeHandles, SettingsButtonHandle, LegendHandles, RangeTrackHandle, StatsPanelHandle, StatsIconHandles, TileBrushes, BluetoothStatusHandle
   hdc := DllCall("gdi32\CreateCompatibleDC", "Ptr", 0, "Ptr")
   VarSetCapacity(info, 40, 0)
   NumPut(40, info, 0, "UInt"), NumPut(DashboardWidth, info, 4, "Int"), NumPut(-DashboardHeight, info, 8, "Int")
@@ -42,7 +57,7 @@ ExportDashboardDrawing(path) {
   brush := DllCall("gdi32\CreateSolidBrush", "UInt", RGBtoBGR(theme.surface), "Ptr")
   DllCall("FillRect", "Ptr", hdc, "Ptr", &rect, "Ptr", brush)
   DllCall("gdi32\DeleteObject", "Ptr", brush)
-  for i, group in [[StatsPanelHandle], StatsIconHandles, [RangeTrackHandle], KeyHandles, RangeHandles, [SettingsButtonHandle]] {
+  for i, group in [[StatsPanelHandle], StatsIconHandles, [RangeTrackHandle], KeyHandles, RangeHandles, [SettingsButtonHandle, BluetoothStatusHandle]] {
     for key, handle in group {
       GuiControlGet, pos, 1:Pos, %handle%
       GuiControlGet, label, 1:, %handle%

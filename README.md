@@ -6,7 +6,7 @@ A compact Windows keyboard and mouse heatmap with logarithmic intensity, one-cli
 
 基于 [telppa/KMCounter](https://github.com/telppa/KMCounter) 改造，保留原项目历史，并重新设计了界面、配色与历史数据管理。
 
-![KMCounter 4.2.3 深色界面：单行统计图标与紧凑布局](screenshots/v4.2.3/dark-ice.png)
+![KMCounter 4.3.0：右上角蓝牙键盘与电量状态](screenshots/v4.3.0/dark-ice.png)
 
 ## 界面与配色
 
@@ -14,7 +14,7 @@ A compact Windows keyboard and mouse heatmap with logarithmic intensity, one-cli
 
 | 樱粉 · Blossom | 薄荷绿 · Mint |
 | --- | --- |
-| ![樱粉](screenshots/v4.2.3/light-pink.png) | ![薄荷绿](screenshots/v4.2.3/light-mint.png) |
+| ![樱粉](screenshots/v4.3.0/light-pink.png) | ![薄荷绿](screenshots/v4.3.0/light-mint.png) |
 
 | 雾蓝 · Mist blue | 淡紫 · Lilac |
 | --- | --- |
@@ -27,10 +27,11 @@ A compact Windows keyboard and mouse heatmap with logarithmic intensity, one-cli
   <img src="screenshots/v4.2.3/settings-light-blue.png" alt="Light 模式设置与完整配色预览" width="420">
 </p>
 
-以上图片由 4.2.3 版程序的原生窗口离屏绘制生成，使用合成演示数据，不包含个人键鼠记录。
+主图及樱粉、薄荷绿预览更新至 4.3.0；其余配色及设置图沿用 4.2.3。图片均由程序原生窗口离屏绘制，使用合成演示数据，键盘名称和电量也是示例，不包含个人记录。
 
 ## 功能
 
+- **蓝牙键盘状态**：色标上方显示已连接键盘名称和蓝牙上报电量，每小时读取一次；新连接立即读取。≤20% 使用柔和提示色，未上报时显示“电量未知”。多把键盘可点击状态行选择并记住偏好。
 - **对数热力图**：采用 `ln(1 + count) / ln(1 + max)`，让使用次数相差几个数量级的按键仍能区分。
 - **点选时间范围**：今日、本周、本月、今年、历史总计。
 - **单行图标统计**：键击、左键、右键与移动距离采用简笔图标和统一小字号；数字过长时以 `k` 缩写，悬停查看精确值及鼠标细项。
@@ -40,13 +41,13 @@ A compact Windows keyboard and mouse heatmap with logarithmic intensity, one-cli
 
 ## 开始使用
 
-1. 从 [Releases](https://github.com/zhangh8976/KMCounter/releases) 下载 `KMCounter-v4.2.3-win-x64.zip` 便携包，完整解压到一个可写目录；也可以仅下载 `KMCounter.exe`。
+1. 从 [Releases](https://github.com/zhangh8976/KMCounter/releases) 下载对应版本的 `KMCounter-v版本-win-x64.zip` 便携包，完整解压到一个可写目录；也可以仅下载 `KMCounter.exe`。
 2. 双击解压后的 exe，打开主界面并开始统计，无需另外安装 AutoHotkey。
 3. 点击左上角齿轮调整设置；关闭窗口后继续在托盘运行，从托盘选择“退出”保存并结束。
 
 数据保存在 exe 同目录的 `KMCounter.ini` 和 `history/` 中。升级时先退出旧版，再替换 exe，保留这两个位置即可延续数据。
 
-便携包仅包含程序、使用说明和校验文件，不含个人统计或配置，可以直接转发。请先解压，不要在 ZIP 内直接运行。
+便携包仅包含程序和使用说明，不含个人统计或配置，可以直接转发。请先解压，不要在 ZIP 内直接运行。
 
 `--background` 仅启动托盘；`--demo` 使用合成数据展示界面，不记录输入、不写入个人统计。
 
